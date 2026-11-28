@@ -51,6 +51,7 @@ _BANNER_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"^\+OK", re.I), "pop3"),
     (re.compile(r"^\* OK", re.I), "imap"),
     (re.compile(r"^\+PONG", re.I), "redis"),
+    (re.compile(r"^-NOAUTH\b", re.I), "redis"),
     (re.compile(r"^\{.*\"ok\"", re.I), "mongodb"),
 )
 
@@ -59,14 +60,21 @@ def identify_service(port: int, banner: str | None) -> tuple[str, str | None]:
     """Return a best-effort service name and a cleaned banner/version string."""
     service = COMMON_SERVICES.get(port, "unknown")
     if banner:
-        first_line = " ".join(banner.strip().splitlines())[:240]
+        lines = banner.strip().splitlines()
+        first_line = lines[0].strip()[:240]
         for pattern, detected in _BANNER_PATTERNS:
             if pattern.search(first_line):
                 service = detected
                 break
         if first_line.upper().startswith("HTTP/"):
-            server = re.search(r"(?:^|\s)Server:\s*([^\r\n]+)", banner, re.I)
-            if server:
-                first_line = f"{first_line} | Server: {server.group(1).strip()}"[:240]
+            service = "https" if port in TLS_PORTS else "http"
+            details: list[str] = []
+            useful_headers = {"server", "x-powered-by", "x-aspnet-version"}
+            for line in lines[1:]:
+                name, separator, value = line.partition(":")
+                if separator and name.strip().lower() in useful_headers:
+                    details.append(f"{name.strip()}: {value.strip()}")
+            if details:
+                first_line = f"{first_line} | {' | '.join(details)}"[:240]
         return service, first_line
     return service, None

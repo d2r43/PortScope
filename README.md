@@ -49,6 +49,8 @@ python -m portscope 192.168.1.10 --ports 1-1024 --format csv --output scan.csv
 python -m portscope --help
 ```
 
-Service identification is best-effort. Some services do not send a banner until a protocol-specific request is received, so an open port may be shown as `unknown` or by its conventional port assignment. HTTPS-style ports use a TLS handshake before the HTTP probe.
+Service identification combines conventional port assignments with protocol responses. PortScope reads opening banners where available, sends an HTTP `HEAD` request on known HTTP ports, and sends Redis `PING` on port 6379. For recognized TLS ports, it completes a TLS handshake before probing. HTTP responses can reveal the server and framework headers; Redis replies can identify Redis even when authentication is required. Some services remain unknown because they require other protocol-specific probes. This is best-effort fingerprinting, not a full service database.
+
+The HTTP `HEAD` method requests response metadata without transferring the response body, and Redis `PING` checks whether the server is alive: [RFC 9110, section 9.3.2](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.3.2), [Redis PING documentation](https://redis.io/docs/latest/commands/ping/).
 
 Connection results distinguish refused connections (`closed`) from timeouts (`filtered`). Other socket errors are reported as `error`; timeouts can also come from an unreachable host, so `filtered` is a best-effort label.

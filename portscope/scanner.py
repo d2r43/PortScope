@@ -44,7 +44,12 @@ def _probe(host: str, port: int, timeout: float) -> str | None:
             except (ssl.SSLError, OSError, socket.timeout):
                 return None
 
-        if port in HTTP_PORTS or port in {443, 8443}:
+        if port == 6379:
+            try:
+                sock.sendall(b"PING\r\n")
+            except OSError:
+                return _read_banner(sock, timeout)
+        elif port in HTTP_PORTS or port in {443, 8443}:
             request = f"HEAD / HTTP/1.0\r\nHost: {host}\r\nConnection: close\r\n\r\n"
             try:
                 sock.sendall(request.encode("ascii", errors="ignore"))
