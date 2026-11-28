@@ -76,9 +76,9 @@ def _print_table(results: list[ScanResult], target: str) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="portscan",
+        prog="portscope",
         description="Scan TCP ports and identify common services on a host you are authorized to assess.",
-        epilog="Example: portscan 192.168.1.10 --ports 22,80,443,8000-8100",
+        epilog="Example: portscope 192.168.1.10 --ports 22,80,443,8000-8100",
     )
     parser.add_argument("target", help="hostname or IP address to scan")
     group = parser.add_mutually_exclusive_group()

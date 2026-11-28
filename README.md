@@ -1,6 +1,6 @@
-# Port Scanner and Service Detection Tool
+# PortScope
 
-A lightweight, dependency-free Python command-line tool that checks TCP ports and makes a best-effort identification of services from their port numbers and response banners.
+PortScope is a lightweight, dependency-free Python command-line tool that checks TCP ports and makes a best-effort identification of services from their port numbers and response banners.
 
 Use it only on systems you own or have explicit permission to assess. This tool performs TCP connection attempts; it does not exploit services or scan UDP ports.
 
@@ -12,19 +12,19 @@ Use it only on systems you own or have explicit permission to assess. This tool 
 ## Run from the project folder
 
 ```powershell
-python -m portscan 127.0.0.1
+python -m portscope 127.0.0.1
 ```
 
 By default, the scanner checks a curated list of common TCP ports. Choose ports or ranges with `--ports`:
 
 ```powershell
-python -m portscan 192.168.1.10 --ports 22,80,443,8000-8100
+python -m portscope 192.168.1.10 --ports 22,80,443,8000-8100
 ```
 
 Scan all TCP ports (this can take a while):
 
 ```powershell
-python -m portscan example.local --all-ports --timeout 0.4
+python -m portscope example.local --all-ports --timeout 0.4
 ```
 
 ## Options
@@ -44,9 +44,9 @@ python -m portscan example.local --all-ports --timeout 0.4
 Examples:
 
 ```powershell
-python -m portscan localhost --ports 22,80,443 --output scan.json
-python -m portscan 192.168.1.10 --ports 1-1024 --format csv --output scan.csv
-python -m portscan --help
+python -m portscope localhost --ports 22,80,443 --output scan.json
+python -m portscope 192.168.1.10 --ports 1-1024 --format csv --output scan.csv
+python -m portscope --help
 ```
 
 Service identification is best-effort. Some services do not send a banner until a protocol-specific request is received, so an open port may be shown as `unknown` or by its conventional port assignment. HTTPS-style ports use a TLS handshake before the HTTP probe.
